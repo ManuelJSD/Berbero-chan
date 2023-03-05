@@ -14,7 +14,6 @@ module.exports = {
     if (data.url) {
       // Crear un mensaje con la imagen
         const Embed = new EmbedBuilder()
-        .setTitle(`Imagen ${args[0]}`)
         .setImage(data.url)
         .setColor(process.env.COLOR)
         .setTimestamp();
