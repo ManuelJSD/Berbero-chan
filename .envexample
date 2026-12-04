@@ -1,7 +1,14 @@
-BOT_TOKEN = ""
-PREFIX = "!"
-STATUS = "PENES"
-STATUS_TYPE = "Watching" #Playing #Streaming #Listening #Competing
-COLOR = "#FF0000"
-OWNER_IDS = ""
-MONGODB = ""
+# Copia este archivo a .env y configura el token del Discord Developer Portal.
+BOT_TOKEN=tu_token_aqui
+
+# Opcional. Identificador del servidor donde publicar los comandos de prueba.
+# DISCORD_GUILD_ID=
+
+STATUS=Música
+STATUS_TYPE=Listening
+# Para Streaming, configura una URL válida de Twitch o YouTube.
+# STATUS_URL=https://www.twitch.tv/tu_canal
+BOT_COLOR="#8400ff"
+
+# Si usas un FFmpeg instalado manualmente, indica su ruta o deja que el bot lo busque en PATH.
+# FFMPEG_PATH="C:/ffmpeg/bin/ffmpeg.exe"

@@ -1,0 +1,18 @@
+import { SlashCommandBuilder, EmbedBuilder, MessageFlags, type ChatInputCommandInteraction } from 'discord.js';
+import type BotClient from '../../structures/Client';
+
+export default {
+    data: new SlashCommandBuilder().setName('help').setDescription('Muestra los comandos de Berbero-chan'),
+
+    async execute(client: BotClient, interaction: ChatInputCommandInteraction<'cached'>) {
+        const embed = new EmbedBuilder()
+            .setTitle('Comandos de Berbero-chan')
+            .setColor(client.config.color)
+            .addFields(
+                { name: 'Música', value: '`/play query` Reproduce un título o enlace.\n`/queue` Muestra la cola.\n`/skip` Salta una pista.\n`/stop` Detiene la música.\n`/volume nivel` Ajusta el volumen del 1 al 100.' },
+                { name: 'Moderación', value: '`/clear cantidad` Elimina mensajes recientes.' },
+                { name: 'Información', value: '`/ping` Muestra la latencia de Discord.\n`/help` Abre esta guía.' }
+            );
+        await interaction.reply({ embeds: [embed], flags: MessageFlags.Ephemeral });
+    }
+};

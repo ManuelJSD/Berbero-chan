@@ -44,5 +44,7 @@ app.js
 test.js
 bot-config.json
 *.env
+.env.*
+!.env.example
 /build
 /migrations

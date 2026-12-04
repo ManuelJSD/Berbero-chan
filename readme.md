@@ -1,92 +1,50 @@
-## Español:
+# Berbero-chan
 
-Este es un bot de Discord programado en JavaScript usando NodeJS, utilizando la librería de DiscordJS para interactuar con la API de Discord. Además, utiliza la librería Mongoose para conectarse a una base de datos MongoDB y guardar información relevante. También incorpora la librería Distube para reproducir música en los canales de voz de Discord.
+Bot de Discord en TypeScript para escuchar música en canales de voz y moderar mensajes. Usa discord.js 14, DisTube 5 y una librería de voz compatible con DAVE.
 
-Este bot tiene varias funciones, entre ellas:
+## Arranque
 
-Comandos de moderación: permite a los moderadores de un servidor realizar acciones como banear usuarios, silenciarlos, limpiar el chat, etc.
-Comandos de información: permite a los usuarios obtener información sobre el servidor, como quiénes son los moderadores, las reglas, etc.
-Comandos de música: permite a los usuarios reproducir música en un canal de voz de Discord. Pueden agregar canciones a una cola, saltar a la siguiente canción, pausar/reanudar la reproducción, etc.
-Para utilizar este bot, necesitarás tener NodeJS instalado en tu ordenador y una clave de API de Discord válida. Además, deberás configurar el bot con tus propias credenciales de MongoDB. Una vez que lo hayas hecho, simplemente inicia el bot ejecutando el comando "node ." en la línea de comandos.
+1. Instala Node.js 24 LTS (24.15 o posterior). También se admite Node.js 22.22.2 o posterior dentro de la rama 22.
+2. En la carpeta del proyecto, ejecuta `npm ci`.
+3. Copia `.envexample` a `.env` si aún no tienes uno. Configura `BOT_TOKEN` con el token de tu aplicación en el [Discord Developer Portal](https://discord.com/developers/applications).
+4. En la sección **Installation** del portal, añade la aplicación al servidor con los ámbitos `bot` y `applications.commands`. Para música, el bot necesita **Ver canal**, **Enviar mensajes**, **Insertar enlaces**, **Conectar** y **Hablar**. Para hilos, necesita también **Enviar mensajes en hilos**. Para `/clear`, necesita **Gestionar mensajes** y **Leer el historial de mensajes** en el canal. El bot usa los intents `Guilds` y `GuildVoiceStates`, que no son privilegiados.
+5. Compila y arranca el bot.
 
-## Instalación
+   ```sh
+   npm run build
+   npm start
+   ```
 
-Asegúrate de tener instalado NodeJS versión 16.9.0 o superior y npm versión 8 o superior. Puedes verificar las versiones instaladas en tu equipo ejecutando el comando npm version.
-- git clone https://github.com/Lorwik/Berbero-chan
-- cd Berbero-chan
-- npm install
-- Configura tu BOT_TOKEN
-- node .
+Para personalizar la presencia y los mensajes, ajusta `STATUS`, `STATUS_TYPE` y `BOT_COLOR` en `.env`.
 
-## English:
+Durante el desarrollo, `npm run dev` ejecuta TypeScript directamente y reinicia el proceso cuando cambias el código. `npm run check` comprueba los tipos.
 
-This is a Discord bot programmed in JavaScript using NodeJS, utilizing the DiscordJS library to interact with the Discord API. Additionally, it uses the Mongoose library to connect to a MongoDB database and store relevant information. It also incorporates the Distube library to play music in Discord voice channels.
+### Publicar los comandos
 
-This bot has several functions, including:
+Si ya tienes comandos publicados, el bot puede atender los que coincidan con esta versión en cuanto arranque. Para publicar la lista completa, compila con `npm run build` y elige el ámbito.
 
-Moderation commands: allows server moderators to perform actions such as banning users, muting them, clearing the chat, etc.
-Information commands: allows users to obtain information about the server, such as who the moderators are, the rules, etc.
-Music commands: allows users to play music in a Discord voice channel. They can add songs to a queue, skip to the next song, pause/resume playback, etc.
-To use this bot, you will need to have NodeJS installed on your computer and a valid Discord API key. Additionally, you will need to configure the bot with your own MongoDB credentials. Once you have done that, simply start the bot by running the "node ." command on the command line.
+- Para un servidor de pruebas, activa el [modo desarrollador de Discord](https://support.discord.com/hc/es/articles/206346498), copia el ID del servidor, ponlo en `DISCORD_GUILD_ID` en `.env` y ejecuta `npm run commands:deploy`.
+- Para todos los servidores donde esté instalada la aplicación, ejecuta `npm run commands:deploy -- --global`.
 
-## Install
+La publicación sustituye la lista de comandos de la aplicación en el ámbito elegido. Cuando cambies un nombre, una descripción o las opciones de un comando, vuelve a compilar y publicar. El proceso de arranque solo conecta el bot.
 
-Before you follow this, make sure you use [NodeJS](#install-nodejs-and-npm) version 16.9.0 or higher and [npm](#install-nodejs-and-npm) version 8 or higher. You can check your installed versions of both by running `npm version`
+### Audio y alojamiento
 
-- git clone https://github.com/Lorwik/Berbero-chan
-- cd Berbero-chan
-- npm install
-- Set your BOT_TOKEN
-- node .
+`npm ci` intenta instalar FFmpeg para el sistema de forma opcional. Si falta, instala [FFmpeg](https://ffmpeg.org/download.html) en el sistema y añádelo a `PATH`, o configura `FFMPEG_PATH` con la ruta al ejecutable. En una Raspberry Pi 3B se recomienda Raspberry Pi OS de 64 bits con FFmpeg del sistema. El rendimiento en esa placa depende de la fuente y el número de reproducciones simultáneas.
 
-## Comandos / Commands:
+`/play` admite títulos y enlaces de YouTube, Spotify y SoundCloud. Para Spotify, el bot lee los metadatos y busca una pista equivalente reproducible. Una pista concreta puede no estar disponible según el proveedor, la región o el estado del servicio. Las listas de Spotify con más de 100 pistas pueden importarse parcialmente.
 
-**Anime**
+## Comandos
 
-- !waifu
-- !megumin
-- !neko
+| Comando | Qué hace |
+| --- | --- |
+| `/play query` | Reproduce una pista o la añade a la cola. |
+| `/queue` | Muestra la pista actual y las siguientes. |
+| `/skip` | Salta la pista actual. |
+| `/stop` | Vacía la cola y desconecta al bot. |
+| `/volume nivel` | Ajusta el volumen del 1 al 100. |
+| `/clear cantidad` | Elimina hasta 100 mensajes recientes. Discord limita el borrado en bloque a mensajes de menos de 14 días. |
+| `/ping` | Comprueba que el bot responde y muestra la latencia. |
+| `/help` | Abre la ayuda de comandos. |
 
-**Entretenimiento**
-
-- !avatar
-- !bola8
-- !color
-- !dados
-- !golpear
-- !piedrapapeltijeras
-- !memes
-
-**Imagenes**
-
-- !gato
-- !nuke
-- !pajaro
-- !perro
-
-**Música**
-
-- !play
-- !skip
-- !queue
-- !stop
-
-**Info**
-
-- !help
-- !ping
-- !server
-- !servidores
-
-**Moderador**
-
-- !estado
-- !limpiar
-- !reload
-- !say
-- !userid
-
-**NSFW**
-
-- !nsfw
-- !nsfwneko
+El panel de reproducción permite pausar, reanudar, saltar, detener y cambiar el volumen desde el mismo canal de voz. Cuando termina la cola, el bot se desconecta. Si el canal de voz se queda sin oyentes durante 30 segundos, el bot también se desconecta.
