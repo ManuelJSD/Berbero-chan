@@ -1,5 +1,6 @@
 import type { AutocompleteInteraction, ChatInputCommandInteraction, SlashCommandBuilder } from 'discord.js';
 import type BotClient from '../structures/Client';
+import avatar from './info/avatar';
 import help from './info/help';
 import ping from './info/ping';
 import clear from './mod/clear';
@@ -19,4 +20,4 @@ interface Command {
     execute(client: BotClient, interaction: ChatInputCommandInteraction<'cached'>): Promise<unknown>;
 }
 
-export const commands: readonly Command[] = [help, ping, clear, play, nowplaying, queue, remove, move, shuffle, skip, stop, volume];
+export const commands: readonly Command[] = [avatar, help, ping, clear, play, nowplaying, queue, remove, move, shuffle, skip, stop, volume];

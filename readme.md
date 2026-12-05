@@ -1,6 +1,10 @@
 # Berbero-chan
 
-Bot de Discord en TypeScript para escuchar música en canales de voz y moderar mensajes. Usa discord.js 14, DisTube 5 y una librería de voz compatible con DAVE.
+<p align="center">
+  <img src="assets/berbero-chan.png" alt="Berbero-chan, mascota de neón con gafas de sol" width="320">
+</p>
+
+Bot de Discord en TypeScript para reproducir música en canales de voz, consultar avatares y moderar mensajes. Usa discord.js 14 y DisTube 5, con soporte de DAVE para las conexiones de voz.
 
 ## Arranque
 
@@ -48,6 +52,7 @@ La publicación sustituye la lista de comandos de la aplicación en el ámbito e
 | `/stop` | Vacía la cola y desconecta al bot. |
 | `/volume nivel` | Ajusta el volumen del 1 al 100. |
 | `/clear cantidad` | Elimina hasta 100 mensajes recientes. Discord limita el borrado en bloque a mensajes de menos de 14 días. |
+| `/avatar usuario` | Muestra el avatar elegido y añade el botón **Abrir imagen**. Sin usuario, muestra el tuyo. |
 | `/ping` | Comprueba que el bot responde y muestra la latencia. |
 | `/help` | Abre la ayuda de comandos. |
 
