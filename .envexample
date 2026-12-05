@@ -12,3 +12,6 @@ BOT_COLOR="#8400ff"
 
 # Si usas un FFmpeg instalado manualmente, indica su ruta o deja que el bot lo busque en PATH.
 # FFMPEG_PATH="C:/ffmpeg/bin/ffmpeg.exe"
+
+# Opcional. Archivo JSON local con los límites de música.
+# MUSIC_LIMITS_FILE=music-limits.local.json

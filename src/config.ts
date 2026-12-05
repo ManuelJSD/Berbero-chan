@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { parseEnv } from 'node:util';
+import { loadMusicLimits } from './musicLimits';
 import { ActivityType, type ActivitiesOptions } from 'discord.js';
 
 const activityTypes = {
@@ -52,7 +53,10 @@ export function loadConfig() {
         }
     }
 
-    return { color, activity, ffmpegPath: process.env.FFMPEG_PATH?.trim() || undefined };
+    return {
+        color, activity, ffmpegPath: process.env.FFMPEG_PATH?.trim() || undefined,
+        musicLimits: loadMusicLimits(process.env.MUSIC_LIMITS_FILE?.trim())
+    };
 }
 
 export function logError(context: string, error: unknown) {

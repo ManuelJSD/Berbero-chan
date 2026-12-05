@@ -1,10 +1,32 @@
-import { DisTubeError } from 'distube';
+import { DisTubeError, type Song } from 'distube';
+
+function providerForQuery(query: string) {
+    const host = URL.parse(query)?.hostname;
+    if (host === 'open.spotify.com') return 'Spotify';
+    if (host === 'soundcloud.com' || host?.endsWith('.soundcloud.com')) return 'SoundCloud';
+    return 'YouTube';
+}
+
+function errorCode(error: unknown) {
+    return error instanceof DisTubeError ? error.errorCode : undefined;
+}
+
+export function logPlaybackError(error: unknown, phase: 'request' | 'stream', query?: string, song?: Song) {
+    const code = errorCode(error);
+    const safeCode = code && /^[A-Z0-9_]{1,60}$/.test(code) ? code : 'UNKNOWN';
+    const source = song?.stream.playFromSource === false ? song.stream.song?.source : song?.source;
+    let provider = query ? providerForQuery(query) : 'desconocido';
+    if (source === 'youtube' || safeCode.startsWith('YOUTUBE_')) provider = 'YouTube';
+    if (source === 'spotify' || safeCode.startsWith('SPOTIFY_')) provider = 'Spotify';
+    if (source === 'soundcloud' || safeCode.startsWith('SOUNDCLOUD_')) provider = 'SoundCloud';
+    if (safeCode.startsWith('VOICE_') || safeCode === 'ENCRYPTION_LIBRARIES_MISSING') provider = 'voz de Discord';
+    if (safeCode.startsWith('FFMPEG_')) provider = 'FFmpeg';
+    console.error(JSON.stringify({ event: 'playback_error', phase, provider, code: safeCode }));
+}
 
 export function playbackError(error: unknown, query: string) {
-    const host = URL.parse(query)?.hostname;
-    const provider = host === 'open.spotify.com' ? 'Spotify'
-        : host === 'soundcloud.com' || host?.endsWith('.soundcloud.com') ? 'SoundCloud' : 'YouTube';
-    const code = error instanceof DisTubeError ? error.errorCode : undefined;
+    const provider = providerForQuery(query);
+    const code = errorCode(error);
     switch (code) {
         case 'NO_RESULT':
         case 'NO_VALID_SONG':

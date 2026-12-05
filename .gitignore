@@ -48,3 +48,5 @@ bot-config.json
 !.env.example
 /build
 /migrations
+
+music-limits.local.json

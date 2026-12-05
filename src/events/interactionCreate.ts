@@ -4,6 +4,22 @@ import { logError } from '../config';
 import { handleMusicButton } from '../utils/musicControls';
 
 export async function onInteraction(client: BotClient, interaction: Interaction) {
+    if (interaction.isAutocomplete()) {
+        if (!interaction.inCachedGuild()) {
+            await interaction.respond([]);
+            return;
+        }
+        try {
+            const autocomplete = client.commands.get(interaction.commandName)?.autocomplete;
+            if (autocomplete) await autocomplete(client, interaction);
+            else await interaction.respond([]);
+        } catch (error) {
+            logError('Error al sugerir pistas.', error);
+            if (!interaction.responded) await interaction.respond([]);
+        }
+        return;
+    }
+
     if (!interaction.isChatInputCommand() && !interaction.isButton()) return;
     if (interaction.isButton() && !interaction.customId.startsWith('music_')) return;
 

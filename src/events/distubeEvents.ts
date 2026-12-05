@@ -2,6 +2,7 @@ import { Events } from 'discord.js';
 import { Events as MusicEvents, type Queue } from 'distube';
 import type BotClient from '../structures/Client';
 import { logError } from '../config';
+import { logPlaybackError } from '../commands/music/playbackError';
 import { clearMusicPanel, postMusicPanel, trackTitle } from '../utils/musicControls';
 
 export function registerMusicEvents(client: BotClient) {
@@ -51,7 +52,7 @@ export function registerMusicEvents(client: BotClient) {
             void clearMusicPanel(queue);
         })
         .on(MusicEvents.ERROR, (error, queue, song) => {
-            logError('Error de reproducción.', error);
+            logPlaybackError(error, 'stream', undefined, song);
             const track = song ? ` **${trackTitle(song)}**` : '';
             void queue.textChannel?.send(`No pude reproducir${track}. Si hay más pistas, se intentará la siguiente.`)
                 .catch(sendError => logError('No pude avisar del error de reproducción.', sendError));

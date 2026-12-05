@@ -19,7 +19,7 @@ function panelContent(queue: Queue, song: Song, color: number) {
         .setTitle('Reproduciendo ahora')
         .setDescription(`**${trackTitle(song)}**`)
         .addFields(
-            { name: 'Duración', value: song.formattedDuration, inline: true },
+            { name: 'Tiempo', value: song.isLive ? `${queue.formattedCurrentTime} · En directo` : `${queue.formattedCurrentTime} / ${song.formattedDuration}`, inline: true },
             { name: 'Volumen', value: `${queue.volume}%`, inline: true },
             { name: 'Estado', value: queue.paused ? 'En pausa' : 'Sonando', inline: true }
         );
@@ -43,17 +43,25 @@ export async function clearMusicPanel(queue: Queue) {
     await panel?.message?.edit({ components: [] }).catch(() => undefined);
 }
 
-export async function postMusicPanel(queue: Queue, song: Song, color: number) {
-    void clearMusicPanel(queue);
-    const panel: { message?: Message } = {};
+export async function postMusicPanel(
+    queue: Queue,
+    song: Song,
+    color: number,
+    send = (payload: ReturnType<typeof panelContent>) => Promise.resolve(queue.textChannel?.send(payload))
+) {
+    const previous = panels.get(queue)?.message;
+    const panel = { message: previous };
     panels.set(queue, panel);
 
-    const message = await queue.textChannel?.send(panelContent(queue, song, color));
-    if (message && panels.get(queue) !== panel) {
+    const message = await send(panelContent(queue, song, color));
+    if (!message) return;
+    if (panels.get(queue) !== panel || queue.songs[0] !== song) {
         await message.edit({ components: [] }).catch(() => undefined);
-    } else {
-        panel.message = message;
+        return;
     }
+
+    panel.message = message;
+    await previous?.edit({ components: [] }).catch(() => undefined);
 }
 
 export async function refreshMusicPanel(queue: Queue, color: number) {

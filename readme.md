@@ -40,7 +40,10 @@ La publicación sustituye la lista de comandos de la aplicación en el ámbito e
 | --- | --- |
 | `/play query` | Reproduce una pista o la añade a la cola. |
 | `/queue` | Muestra la pista actual y las siguientes. |
-| `/remove posicion` | Quita una pista pendiente por el número que muestra /queue. |
+| `/remove pista` | Elige por título qué pista pendiente quitar. También acepta `posicion`. |
+| `/move pista destino` | Mueve la pista pendiente elegida a una posición de la cola. |
+| `/shuffle` | Mezcla las pistas pendientes y conserva la pista actual. |
+| `/nowplaying` | Publica el panel de la pista actual con su progreso y controles. |
 | `/skip` | Salta la pista actual. |
 | `/stop` | Vacía la cola y desconecta al bot. |
 | `/volume nivel` | Ajusta el volumen del 1 al 100. |
@@ -49,3 +52,20 @@ La publicación sustituye la lista de comandos de la aplicación en el ámbito e
 | `/help` | Abre la ayuda de comandos. |
 
 El panel de reproducción permite pausar, reanudar, saltar, detener y cambiar el volumen desde el mismo canal de voz. Cuando termina la cola, el bot se desconecta. Si el canal de voz se queda sin oyentes durante 30 segundos, el bot también se desconecta.
+
+### Límites de música por servidor
+
+Por defecto, cada servidor admite 100 pistas en total, incluida la que suena, y 20 pistas por petición de `/play`. Si una lista excede el límite, se rechaza la petición completa.
+
+Para personalizarlos, guarda un archivo local `music-limits.local.json` y pon `MUSIC_LIMITS_FILE=music-limits.local.json` en `.env`.
+
+```json
+{
+  "defaults": { "maxQueue": 100, "maxRequest": 20 },
+  "guilds": {}
+}
+```
+
+En `guilds`, usa el ID de un servidor como clave y asigna `maxQueue`, `maxRequest` o ambos. Cada valor debe ser un entero entre 1 y 1000. Reinicia el bot después de editar el archivo. Si lo ejecutas con PM2 en un directorio con versiones, configura una ruta absoluta a un archivo compartido entre versiones.
+
+Los errores de reproducción registran la fase, el proveedor y el código, sin incluir títulos ni enlaces de las peticiones.

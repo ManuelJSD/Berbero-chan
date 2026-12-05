@@ -1,9 +1,9 @@
 import { ChannelType, PermissionFlagsBits, SlashCommandBuilder, MessageFlags, type ChatInputCommandInteraction } from 'discord.js';
-import { DisTubeError, isTextChannelInstance } from 'distube';
+import { Playlist, isTextChannelInstance } from 'distube';
 import type BotClient from '../../structures/Client';
-import { logError } from '../../config';
+import { queueLimitError } from '../../musicLimits';
 import { privateMessage } from '../../utils/musicControls';
-import { playbackError } from './playbackError';
+import { logPlaybackError, playbackError } from './playbackError';
 
 const providers = /^(?:(?:www\.|m\.|music\.)?youtube\.com|youtu\.be|open\.spotify\.com|(?:www\.|m\.|on\.)?soundcloud\.com)$/i;
 
@@ -69,10 +69,36 @@ export default {
                 return;
             }
 
+            const limits = client.config.musicLimits(guildId);
+            const currentLength = () => client.distube.getQueue(guildId)?.songs.length ?? 0;
+            const full = queueLimitError(limits, currentLength(), 1);
+            if (full) {
+                await interaction.editReply(full);
+                return;
+            }
+
             try {
-                await client.distube.play(voiceChannel, query, { member: interaction.member, textChannel });
+                const resolved = await client.distube.handler.resolve(query, { member: interaction.member });
+                if (interaction.member.voice.channelId !== voiceChannel.id) {
+                    await interaction.editReply('Vuelve a solicitar la pista desde tu canal de voz actual.');
+                    return;
+                }
+                const botChannel = client.distube.getQueue(guildId)?.voiceChannel
+                    ?? interaction.guild.members.me?.voice.channel;
+                if (botChannel && botChannel.id !== voiceChannel.id) {
+                    await interaction.editReply('El bot está en otro canal de voz.');
+                    return;
+                }
+
+                const requested = resolved instanceof Playlist ? resolved.songs.length : 1;
+                const limit = queueLimitError(limits, currentLength(), requested);
+                if (limit) {
+                    await interaction.editReply(limit);
+                    return;
+                }
+                await client.distube.play(voiceChannel, resolved, { member: interaction.member, textChannel });
             } catch (error) {
-                logError('Error en /play.', error);
+                logPlaybackError(error, 'request', query);
                 await interaction.editReply(playbackError(error, query));
                 return;
             }
