@@ -3,6 +3,7 @@ import { DisTubeError, isTextChannelInstance } from 'distube';
 import type BotClient from '../../structures/Client';
 import { logError } from '../../config';
 import { privateMessage } from '../../utils/musicControls';
+import { playbackError } from './playbackError';
 
 const providers = /^(?:(?:www\.|m\.|music\.)?youtube\.com|youtu\.be|open\.spotify\.com|(?:www\.|m\.|on\.)?soundcloud\.com)$/i;
 
@@ -15,26 +16,6 @@ export function parseMusicQuery(input: string): string | undefined {
     if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password || url.port
         || !providers.test(url.hostname)) return;
     return url.href;
-}
-
-function playbackError(error: unknown) {
-    if (error instanceof DisTubeError) {
-        switch (error.errorCode) {
-            case 'NO_RESULT':
-            case 'NO_VALID_SONG':
-            case 'NOT_SUPPORTED_URL':
-            case 'CANNOT_RESOLVE_SONG':
-            case 'EMPTY_PLAYLIST':
-                return 'No encontré pistas reproducibles. Prueba con otro título o enlace.';
-            case 'FFMPEG_NOT_INSTALLED':
-                return 'Falta FFmpeg en el equipo donde se ejecuta el bot.';
-            case 'VOICE_FULL':
-            case 'VOICE_MISSING_PERMS':
-            case 'VOICE_CONNECT_FAILED':
-                return 'No pude conectarme al canal de voz. Comprueba los permisos y el espacio disponible.';
-        }
-    }
-    return 'No pude reproducir esa pista. Prueba con otro título o enlace.';
 }
 
 export default {
@@ -63,6 +44,9 @@ export default {
             return interaction.reply(privateMessage(`Ya estoy en el canal <#${botChannel.id}>.`));
         }
 
+        if (voiceChannel.full && !voiceChannel.joinable) {
+            return interaction.reply(privateMessage('El canal de voz está lleno. Libera una plaza y vuelve a intentarlo.'));
+        }
         if (!voiceChannel.joinable || !voiceChannel.speakable) {
             return interaction.reply(privateMessage('Necesito permisos para conectarme y hablar en tu canal de voz.'));
         }
@@ -89,7 +73,7 @@ export default {
                 await client.distube.play(voiceChannel, query, { member: interaction.member, textChannel });
             } catch (error) {
                 logError('Error en /play.', error);
-                await interaction.editReply(playbackError(error));
+                await interaction.editReply(playbackError(error, query));
                 return;
             }
             await interaction.editReply('Petición aceptada. Consulta /queue para ver la cola.');

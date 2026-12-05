@@ -40,6 +40,7 @@ La publicación sustituye la lista de comandos de la aplicación en el ámbito e
 | --- | --- |
 | `/play query` | Reproduce una pista o la añade a la cola. |
 | `/queue` | Muestra la pista actual y las siguientes. |
+| `/remove posicion` | Quita una pista pendiente por el número que muestra /queue. |
 | `/skip` | Salta la pista actual. |
 | `/stop` | Vacía la cola y desconecta al bot. |
 | `/volume nivel` | Ajusta el volumen del 1 al 100. |
