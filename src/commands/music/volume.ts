@@ -1,6 +1,6 @@
 import { SlashCommandBuilder, type ChatInputCommandInteraction } from 'discord.js';
 import type BotClient from '../../structures/Client';
-import { getControlledQueue, privateMessage, refreshMusicPanel } from '../../utils/musicControls';
+import { getControlledQueue, privateMessage, refreshMusicPanel, setMusicVolume } from '../../utils/musicControls';
 
 export default {
     data: new SlashCommandBuilder()
@@ -17,7 +17,7 @@ export default {
         if (!queue) return;
 
         const volume = interaction.options.getInteger('nivel', true);
-        queue.setVolume(volume);
+        setMusicVolume(client, queue, volume);
         await interaction.reply(privateMessage(`Volumen ajustado al ${volume} %.`));
         await refreshMusicPanel(queue, client.config.color);
     }

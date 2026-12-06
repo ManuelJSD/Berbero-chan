@@ -84,6 +84,11 @@ export async function getControlledQueue(client: BotClient, interaction: ChatInp
     return queue;
 }
 
+export function setMusicVolume(client: BotClient, queue: Queue, volume: number) {
+    client.guildVolumes.set(queue.id, volume);
+    queue.setVolume(volume);
+}
+
 export async function skipTrack(queue: Queue): Promise<boolean> {
     if (queue.songs.length <= 1 && !queue.autoplay) {
         await queue.stop();
@@ -116,10 +121,10 @@ export async function handleMusicButton(client: BotClient, interaction: ButtonIn
             await skipTrack(queue);
             return;
         case 'music_voldown':
-            queue.setVolume(Math.max(1, queue.volume - 10));
+            setMusicVolume(client, queue, Math.max(1, queue.volume - 10));
             break;
         case 'music_volup':
-            queue.setVolume(Math.min(100, queue.volume + 10));
+            setMusicVolume(client, queue, Math.min(100, queue.volume + 10));
             break;
     }
     await refreshMusicPanel(queue, client.config.color);

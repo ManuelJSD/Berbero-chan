@@ -4,6 +4,7 @@ import type BotClient from '../structures/Client';
 import { logError } from '../config';
 import { logPlaybackError } from '../commands/music/playbackError';
 import { clearMusicPanel, postMusicPanel, trackTitle } from '../utils/musicControls';
+import { allowShortAudioStalls } from '../utils/voiceBuffer';
 
 export function registerMusicEvents(client: BotClient) {
     const emptyTimers = new Map<string, NodeJS.Timeout>();
@@ -39,7 +40,14 @@ export function registerMusicEvents(client: BotClient) {
     });
 
     client.distube
-        .on(MusicEvents.INIT_QUEUE, checkVoiceChannel)
+        .on(MusicEvents.INIT_QUEUE, queue => {
+            const volume = client.guildVolumes.get(queue.id);
+            if (volume !== undefined) queue.setVolume(volume);
+            if (!allowShortAudioStalls(queue.voice.audioPlayer)) {
+                console.warn('El reproductor de voz no permite ampliar el margen del audio.');
+            }
+            checkVoiceChannel(queue);
+        })
         .on(MusicEvents.PLAY_SONG, (queue, song) => {
             void postMusicPanel(queue, song, client.config.color)
                 .catch(error => logError('No pude enviar el panel de reproducción.', error));

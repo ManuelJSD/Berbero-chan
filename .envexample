@@ -15,3 +15,6 @@ BOT_COLOR="#8400ff"
 
 # Opcional. Archivo JSON local con los límites de música.
 # MUSIC_LIMITS_FILE=music-limits.local.json
+
+# Opcional. Usa una ruta compartida si despliegas versiones en carpetas distintas.
+# MUSIC_VOLUME_FILE=.data/music-volumes.json

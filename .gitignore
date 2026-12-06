@@ -50,3 +50,4 @@ bot-config.json
 /migrations
 
 music-limits.local.json
+/.data/

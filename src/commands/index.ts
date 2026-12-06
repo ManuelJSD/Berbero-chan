@@ -9,6 +9,7 @@ import nowplaying from './music/nowplaying';
 import play from './music/play';
 import queue from './music/queue';
 import remove from './music/remove';
+import seek from './music/seek';
 import shuffle from './music/shuffle';
 import skip from './music/skip';
 import stop from './music/stop';
@@ -20,4 +21,4 @@ interface Command {
     execute(client: BotClient, interaction: ChatInputCommandInteraction<'cached'>): Promise<unknown>;
 }
 
-export const commands: readonly Command[] = [avatar, help, ping, clear, play, nowplaying, queue, remove, move, shuffle, skip, stop, volume];
+export const commands: readonly Command[] = [avatar, help, ping, clear, play, nowplaying, queue, remove, move, shuffle, seek, skip, stop, volume];

@@ -55,7 +55,8 @@ export function loadConfig() {
 
     return {
         color, activity, ffmpegPath: process.env.FFMPEG_PATH?.trim() || undefined,
-        musicLimits: loadMusicLimits(process.env.MUSIC_LIMITS_FILE?.trim())
+        musicLimits: loadMusicLimits(process.env.MUSIC_LIMITS_FILE?.trim()),
+        musicVolumeFile: process.env.MUSIC_VOLUME_FILE?.trim() || '.data/music-volumes.json'
     };
 }
 

@@ -48,6 +48,7 @@ La publicación sustituye la lista de comandos de la aplicación en el ámbito e
 | `/move pista destino` | Mueve la pista pendiente elegida a una posición de la cola. |
 | `/shuffle` | Mezcla las pistas pendientes y conserva la pista actual. |
 | `/nowplaying` | Publica el panel de la pista actual con su progreso y controles. |
+| `/seek tiempo` | Salta a un punto de la pista. Admite minutos enteros, `M:SS` y `H:MM:SS`. |
 | `/skip` | Salta la pista actual. |
 | `/stop` | Vacía la cola y desconecta al bot. |
 | `/volume nivel` | Ajusta el volumen del 1 al 100. |
@@ -57,6 +58,8 @@ La publicación sustituye la lista de comandos de la aplicación en el ámbito e
 | `/help` | Abre la ayuda de comandos. |
 
 El panel de reproducción permite pausar, reanudar, saltar, detener y cambiar el volumen desde el mismo canal de voz. Cuando termina la cola, el bot se desconecta. Si el canal de voz se queda sin oyentes durante 30 segundos, el bot también se desconecta.
+
+El volumen se guarda por servidor al usar /volume o los botones −10 % y +10 %. Se recupera en la siguiente cola, incluso después de reiniciar el bot. El archivo local es .data/music-volumes.json. Si despliegas en directorios separados, define MUSIC_VOLUME_FILE en .env con una ruta absoluta compartida.
 
 ### Límites de música por servidor
 

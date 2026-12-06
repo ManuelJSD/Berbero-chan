@@ -5,6 +5,7 @@ import { SoundCloudPlugin } from '@distube/soundcloud';
 import { YouTubePlugin } from '@distube/youtube';
 import { loadConfig, logError } from '../config';
 import { commands } from '../commands';
+import { GuildVolumes } from '../guildVolumes';
 import { registerMusicEvents } from '../events/distubeEvents';
 import { onInteraction } from '../events/interactionCreate';
 import { onReady } from '../events/ready';
@@ -14,6 +15,7 @@ export default class BotClient extends Client {
     readonly commands = new Map(commands.map(command => [command.data.name, command]));
     readonly distube: DisTube;
     readonly pendingPlay = new Set<string>();
+    readonly guildVolumes: GuildVolumes;
 
     constructor(config: ReturnType<typeof loadConfig>) {
         super({
@@ -23,13 +25,18 @@ export default class BotClient extends Client {
         });
 
         this.config = config;
+        this.guildVolumes = new GuildVolumes(config.musicVolumeFile);
         this.distube = new DisTube(this, {
             emitNewSongOnly: true,
             emitAddSongWhenCreatingQueue: false,
             emitAddListWhenCreatingQueue: false,
             joinNewVoiceChannel: false,
             savePreviousSongs: false,
-            ffmpeg: { path: config.ffmpegPath ?? bundledFFmpeg() ?? 'ffmpeg' },
+            ffmpeg: {
+                path: config.ffmpegPath ?? bundledFFmpeg() ?? 'ffmpeg',
+                // DisTube fills in ss for seeks. Reserve its position before -i.
+                args: { input: { ss: null } }
+            },
             plugins: [new SpotifyPlugin(), new YouTubePlugin(), new SoundCloudPlugin()]
         });
 
